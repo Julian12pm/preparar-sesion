@@ -1,84 +1,124 @@
 ---
 name: "preparar-sesion"
-description: "Al iniciar un trabajo: pregunta qué se va a desarrollar, revisa los plugins, MCP y skills instalados y recomienda y aplica cuáles activar o apagar para esa tarea."
+description: "Al iniciar un trabajo: aprende a qué se dedica cada persona, pregunta qué va a hacer hoy y recomienda y aplica qué plugins, MCP y skills activar o apagar."
 ---
 
 # Preparar sesión
 
 Objetivo: antes de empezar un trabajo, dejar activas solo las extensiones que sirven para esa tarea. Cada plugin y servidor MCP activo ocupa contexto en cada mensaje y gasta el límite del plan, así que lo que no se usa se apaga.
 
+La skill se adapta a cada persona: la primera vez aprende a qué se dedica y guarda un perfil en su computadora; después, las preguntas se arman con ese perfil y con lo que tenga instalado.
+
 Usa esta skill cuando el usuario la invoque (`/preparar-sesion`), cuando diga que va a empezar un trabajo nuevo, o cuando pregunte qué extensiones conviene tener activas.
 
-## Paso 1: ver qué hay instalado
+Habla en el idioma del usuario.
+
+## Paso 1: inventario
 
 Ejecuta y lee:
 
 - `claude plugin list` (plugins, marketplace y si están enabled o disabled)
 - `claude mcp list` (servidores MCP configurados y su estado)
 
-Revisa también qué skills tienes disponibles en la sesión y los servidores MCP conectados (incluidos los conectores que vienen de la cuenta de claude.ai).
+Revisa también las skills disponibles en la sesión y los servidores MCP conectados (incluidos los conectores de la cuenta de claude.ai).
 
 Si el usuario tiene un archivo propio donde registra sus extensiones y te dice dónde está, léelo también y úsalo como referencia.
 
-Clasifica cada extensión en una categoría según su nombre y descripción:
+Clasifica cada extensión en una categoría según su descripción (léela; no adivines solo por el nombre):
 
-| Categoría | Ejemplos |
+| Categoría | Qué incluye |
 |---|---|
-| Base (estilo de código, memoria, aprendizaje) | estilo minimalista, memoria entre sesiones, aprendizaje de skills |
-| Proceso de desarrollo | planeación, TDD, revisión de código (por ejemplo Superpowers) |
-| Interfaz / diseño | frontend-design |
-| Documentación de librerías | Context7 |
-| Pruebas de navegador | Playwright |
-| Base de datos / backend | Supabase, Firebase, Postgres |
-| Despliegue / hosting | Vercel, Netlify |
-| Repositorios | GitHub, GitLab |
-| Documentos y redacción | docx, pdf, pptx, doc-coauthoring, skills de redacción |
-| Redes | Packet Tracer, GNS3 |
+| Base | estilo de código, memoria entre sesiones, aprendizaje de skills |
+| Proceso de desarrollo | planeación, TDD, revisión de código |
+| Interfaz / diseño | diseño frontend, animaciones, guías de diseño web |
+| Documentación de librerías | consulta de documentación actualizada de librerías |
+| Navegador / pruebas web | automatización del navegador, pruebas de páginas |
+| Base de datos / backend | servicios de bases de datos y backend |
+| Despliegue / hosting | publicación y hosting de sitios o apps |
+| Repositorios | GitHub, GitLab y similares |
+| Documentos y redacción | Word, PDF, presentaciones, hojas de cálculo, redacción |
+| Diseño gráfico / multimedia | imágenes, pósters, video |
+| Datos / análisis | SQL, notebooks, visualización de datos |
+| Infraestructura / redes | simuladores de redes, nubes, contenedores |
 | Notas / investigación | sistemas de notas, grafos de conocimiento |
-| Otra | lo que no encaje; descríbelo con su función |
+| Otra | descríbela con su función |
 
-## Paso 2: preguntar qué se va a hacer
+Marca también los **duplicados**: dos o más extensiones activas de la misma categoría que hacen prácticamente lo mismo (por ejemplo, dos sistemas de memoria o dos herramientas de navegador). Se mencionan en la recomendación.
 
-Pregunta (con opciones si hay herramienta de preguntas, si no en texto):
+## Paso 2: perfil del usuario
 
-1. Documentación / redacción (informe, protocolo, reporte, presentación)
-2. Desarrollo web o app (frontend, backend, base de datos, despliegue)
-3. Redes (simuladores como Packet Tracer)
-4. Programa o tarea de código pequeña (script, ejercicio, práctica)
-5. Investigación, notas o entender un proyecto grande
-6. Otro (que lo describa)
+Busca el perfil en `~/.claude/preparar-sesion/perfil.md`.
+
+### Si no existe (primera vez)
+
+Explica en una línea que es la primera vez y que vas a hacer dos preguntas para adaptar la skill. Luego pregunta (con opciones si hay herramienta de preguntas, si no en texto):
+
+1. **¿Qué tipo de trabajos haces normalmente?** (se pueden elegir varias) Ofrece las que tengan sentido con su inventario, a partir de estas: desarrollo web o apps, backend y bases de datos, documentos y redacción, diseño o interfaz, diseño gráfico o multimedia, análisis de datos, redes o infraestructura, scripts y automatización, estudio o investigación, otro (que lo describa).
+2. **¿Qué prefieres?** "Ahorrar límite (apagar todo lo que no se use)" o "Tener más cosas disponibles (apagar solo lo pesado)".
+
+Si el usuario menciona proyectos concretos, anótalos con el tipo de trabajo que corresponde.
+
+Pide permiso y guarda el perfil en `~/.claude/preparar-sesion/perfil.md` con este formato:
+
+```
+# Perfil de preparar-sesion
+Tipos de trabajo: <lista>
+Proyectos: <nombre> → <tipo de trabajo> (uno por línea, si hay)
+Preferencia: ahorrar | disponible
+Actualizado: <fecha>
+```
+
+Si no da permiso, sigue igual sin guardar.
+
+### Si ya existe
+
+Léelo y úsalo. No vuelvas a hacer las preguntas del perfil.
+
+## Paso 3: pregunta de la sesión
+
+Pregunta **¿Qué vas a hacer hoy?** con opciones armadas así:
+
+- Una opción por cada tipo de trabajo del perfil (y por cada proyecto anotado, si hay pocos), máximo 5.
+- Siempre una última opción "Otro" para que lo describa.
 
 Haz como máximo una pregunta extra solo si cambia la recomendación (por ejemplo, en desarrollo web: "¿vas a desplegar o tocar la base de datos hoy?").
 
-## Paso 3: recomendar
+## Paso 4: recomendar
 
-Reglas por tipo de trabajo:
+Decide por categoría con estas reglas:
 
-| Categoría | Documentación | Desarrollo web/app | Redes | Código pequeño | Investigación/notas |
-|---|---|---|---|---|---|
-| Base | dejar | dejar | dejar | dejar | dejar |
-| Proceso de desarrollo | apagar | activar si el proyecto es grande | apagar | apagar | apagar |
-| Interfaz / diseño | apagar | activar si hay interfaz | apagar | apagar | apagar |
-| Documentación de librerías | apagar | activar | apagar | opcional | apagar |
-| Pruebas de navegador | apagar | solo si hay pruebas web | apagar | apagar | apagar |
-| Base de datos / backend | apagar | solo si se toca la BD | apagar | apagar | apagar |
-| Despliegue / hosting | apagar | solo si se despliega | apagar | apagar | apagar |
-| Repositorios | sin cambios | sin cambios | sin cambios | sin cambios | sin cambios |
-| Documentos y redacción | activar | apagar | apagar | apagar | opcional |
-| Redes | apagar | apagar | activar | apagar | apagar |
-| Notas / investigación | opcional | apagar | apagar | apagar | activar |
+| Categoría | Cuándo activarla |
+|---|---|
+| Base | siempre (salvo que el usuario pida otra cosa) |
+| Proceso de desarrollo | desarrollo de proyectos medianos o grandes |
+| Interfaz / diseño | trabajo con interfaz o diseño visual |
+| Documentación de librerías | trabajo de programación con librerías |
+| Navegador / pruebas web | solo si hoy se va a navegar o probar en el navegador |
+| Base de datos / backend | solo si hoy se toca la base de datos |
+| Despliegue / hosting | solo si hoy se despliega |
+| Repositorios | sin cambios (casi no ocupan contexto) |
+| Documentos y redacción | trabajo de documentos, informes o presentaciones |
+| Diseño gráfico / multimedia | trabajo visual o multimedia |
+| Datos / análisis | análisis de datos |
+| Infraestructura / redes | trabajo de redes o infraestructura |
+| Notas / investigación | estudio, investigación o entender un proyecto grande |
 
-Prioriza apagar los servidores MCP grandes (los que traen decenas de herramientas), porque son los que más contexto ocupan. Las skills sueltas casi no pesan (solo cargan su descripción).
+Con preferencia "ahorrar", apaga todo lo que no aplique. Con "disponible", apaga solo los servidores MCP grandes que no apliquen y deja el resto.
 
-Muestra una tabla corta con:
+Prioriza apagar los servidores MCP con muchas herramientas: son los que más contexto ocupan. Las skills sueltas casi no pesan (solo cargan su descripción).
+
+Si hay duplicados activos, recomienda dejar solo uno (el oficial o el más completo) y di por qué.
+
+Muestra una tabla corta:
 
 - **Activar**: qué y por qué (una línea).
 - **Apagar**: qué y por qué no hace falta hoy.
+- **Duplicados**: si hay.
 - **Sin cambios**: lo demás.
 
 Agrega una línea con las skills que conviene usar para la tarea.
 
-## Paso 4: aplicar (solo con permiso)
+## Paso 5: aplicar (solo con permiso)
 
 Pide confirmación antes de cambiar algo. Con el sí:
 
@@ -89,8 +129,12 @@ Como los cambios no se aplican a la sesión en curso, dile que ejecute `/reload-
 
 Nunca desinstales nada: solo activar o desactivar. Nunca agregues API keys ni conectes la cuenta de Claude a servicios de terceros.
 
-Si la skill se usa fuera de Claude Code (por ejemplo, en el chat de claude.ai), no puede cambiar nada: solo da la recomendación y los comandos para que el usuario los ejecute en Claude Code.
+Si la skill se usa fuera de Claude Code (por ejemplo, en el chat de claude.ai), no puede cambiar nada: solo da la recomendación y los comandos para ejecutarlos en Claude Code, y no guarda perfil.
 
-## Paso 5: cierre
+## Paso 6: cierre
 
 Resume en dos o tres líneas qué quedó activo, qué se apagó y con qué skill conviene empezar.
+
+Si en el Paso 3 eligió "Otro" con un tipo de trabajo nuevo, ofrece agregarlo al perfil para que aparezca como opción la próxima vez.
+
+Para borrar o rehacer el perfil, el usuario puede pedir "reinicia mi perfil de preparar-sesion": borra el archivo (con permiso) y vuelve al Paso 2.
